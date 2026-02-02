@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>شهد 🤍</title>
+
+<style>
+body{
+  margin:0;
+  font-family:"Cairo",sans-serif;
+  background:url("bg.jpg") no-repeat center center fixed;
+  background-size:cover;
+  text-align:center;
+  overflow:hidden;
+}
+
+.box{
+  background:rgba(255,192,203,0.35);
+  border:2px solid #ff9acb;
+  border-radius:25px;
+  padding:20px;
+  width:80%;
+  margin:20px auto;
+  font-size:24px;
+}
+
+button{
+  background:#ffd1e8;
+  border:none;
+  padding:12px 30px;
+  font-size:22px;
+  border-radius:30px;
+  margin:10px;
+  cursor:pointer;
+}
+
+img.question-img{
+  width:200px;
+  border-radius:20px;
+  margin-top:15px;
+}
+
+#heartScreen{
+  display:none;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+
+#heartScreen img{
+  width:190px;
+  animation:pulse 1.2s infinite;
+  cursor:pointer;
+}
+
+@keyframes pulse{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.1)}
+  100%{transform:scale(1)}
+}
+
+#poem{
+  display:none;
+  color:#5a0035;
+  font-size:26px;
+  line-height:1.8;
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+  <div id="questionText" class="box"></div>
+  <img id="questionImg" class="question-img">
+  <div id="buttons"></div>
+</div>
+
+<div id="heartScreen">
+  <img src="heart.png" id="heartBtn">
+  <div class="box">اضغطي على القلب 🤍</div>
+</div>
+
+<div id="poem" class="box"></div>
+
+<audio id="voice" src="voice.mp3"></audio>
+
+<script>
+const qText=document.getElementById("questionText");
+const qImg=document.getElementById("questionImg");
+const btnBox=document.getElementById("buttons");
+const heartScreen=document.getElementById("heartScreen");
+const poemBox=document.getElementById("poem");
+const voice=document.getElementById("voice");
+
+const poemLines=[
+"شَهْدُ…",
+"يا فائضَ الحُسنِ الذي أربكَ المعاني",
+"وأتعبَ البلاغة",
+"أنا لا أقول أحبكِ",
+"لأن الحب كلمة قصيرة",
+"لا تسع هذا الخراب الجميل",
+"أنتِ البداية والنهاية",
+"والوطن إن ضاع الوطن 🤍"
+];
+
+function typeText(el,text,speed=70,cb){
+  el.innerHTML="";
+  let i=0;
+  let t=setInterval(()=>{
+    el.innerHTML+=text[i];
+    i++;
+    if(i>=text.length){
+      clearInterval(t);
+      if(cb)cb();
+    }
+  },speed);
+}
+
+function show(text,img,buttons){
+  typeText(qText,text);
+  qImg.src=img;
+  qImg.style.display="block";
+  btnBox.innerHTML="";
+  buttons.forEach(b=>{
+    let btn=document.createElement("button");
+    btn.innerText=b.text;
+    btn.onclick=b.action;
+    btnBox.appendChild(btn);
+  });
+}
+
+/* الأسئلة */
+
+function q1(){
+  show("عندي سؤال","q1.png",[
+    {text:"تفضل",action:q2}
+  ]);
+}
+
+function q2(){
+  show("تحبين أبو الحسن لو لا؟","q2.png",[
+    {
+      text:"اي",
+      action:()=>{
+        qImg.src="q2_yes.png";
+        typeText(qText,"عبالي");
+        setTimeout(q3,1500);
+      }
+    },
+    {
+      text:"لا",
+      action:()=>{
+        qImg.src="q2_no.png";
+        typeText(qText,"هسه غصبا عليج راح تحبيني");
+        setTimeout(forceYes,1500);
+      }
+    }
+  ]);
+}
+
+function forceYes(){
+  show("تحبين أبو الحسن لو لا؟","q2.png",[
+    {text:"اي",action:q3},
+    {text:"اي",action:q3}
+  ]);
+}
+
+function q3(){
+  show("زين تعشقيني؟","q3.png",[
+    {
+      text:"اي",
+      action:()=>{
+        qImg.src="q3_yes.png";
+        setTimeout(q4,1200);
+      }
+    },
+    {
+      text:"اي",
+      action:()=>{
+        qImg.src="q3_yes.png";
+        setTimeout(q4,1200);
+      }
+    }
+  ]);
+}
+
+function q4(){
+  show("تتزوجيني؟","q4.png",[
+    {
+      text:"اي",
+      action:()=>{
+        qImg.src="q4_yes.png";
+        setTimeout(showHeart,1200);
+      }
+    },
+    {
+      text:"اي",
+      action:()=>{
+        qImg.src="q4_yes.png";
+        setTimeout(showHeart,1200);
+      }
+    }
+  ]);
+}
+
+function showHeart(){
+  document.getElementById("app").style.display="none";
+  heartScreen.style.display="flex";
+}
+
+document.getElementById("heartBtn").onclick=()=>{
+  heartScreen.style.display="none";
+  showPoem();
+};
+
+function showPoem(){
+  poemBox.style.display="block";
+  voice.play();
+  let i=0;
+  let t=setInterval(()=>{
+    poemBox.innerHTML+=poemLines[i]+"<br>";
+    i++;
+    if(i>=poemLines.length) clearInterval(t);
+  },1200);
+}
+
+q1();
+</script>
+
+</body>
+</html>
